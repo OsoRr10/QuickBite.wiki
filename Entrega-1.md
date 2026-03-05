@@ -48,11 +48,9 @@ La arquitectura sigue el patrón de **Layered Architecture** con separación exp
 
 ## 2. Diagrama de Secuencia — Creación de una Orden
 
-```
 
 La funcionalidad más compleja del sistema es `POST /orders/orders/create/`, ya que involucra cinco capas, dos patrones creacionales, validaciones de negocio y una notificación asíncrona.
 
-```
 
 ```mermaid
 sequenceDiagram
