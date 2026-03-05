@@ -3,17 +3,6 @@
 > **Curso:** Arquitectura de Software 2026
 > **Entrega:** No. 1 — Núcleo de Negocio y Exposición de API Profesional
 
----
-
-## Tabla de Contenidos
-
-1. [[Justificación de la Estructura de Carpetas](https://claude.ai/chat/db535a25-c4f6-4343-82d1-4fbcf4b41dcf#1-justificaci%C3%B3n-de-la-estructura-de-carpetas)](#1-justificación-de-la-estructura-de-carpetas)
-2. [[Diagrama de Secuencia — Funcionalidad más Compleja](https://claude.ai/chat/db535a25-c4f6-4343-82d1-4fbcf4b41dcf#2-diagrama-de-secuencia--creaci%C3%B3n-de-una-orden)](#2-diagrama-de-secuencia--creación-de-una-orden)
-3. [[Estrategia de API Gateway — Visión de Escalabilidad](https://claude.ai/chat/db535a25-c4f6-4343-82d1-4fbcf4b41dcf#3-estrategia-de-api-gateway--visi%C3%B3n-de-escalabilidad)](#3-estrategia-de-api-gateway--visión-de-escalabilidad)
-4. [[Patrones Creacionales Implementados](https://claude.ai/chat/db535a25-c4f6-4343-82d1-4fbcf4b41dcf#4-patrones-creacionales-implementados)](#4-patrones-creacionales-implementados)
-5. [[Principios SOLID Aplicados](https://claude.ai/chat/db535a25-c4f6-4343-82d1-4fbcf4b41dcf#5-principios-solid-aplicados)](#5-principios-solid-aplicados)
-
----
 
 ## 1. Justificación de la Estructura de Carpetas
 
