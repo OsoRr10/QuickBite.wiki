@@ -48,63 +48,54 @@ La arquitectura sigue el patrón de **Layered Architecture** con separación exp
 
 ## 2. Diagrama de Secuencia — Creación de una Orden
 
+```
+
 La funcionalidad más compleja del sistema es `POST /orders/orders/create/`, ya que involucra cinco capas, dos patrones creacionales, validaciones de negocio y una notificación asíncrona.
 
 ```
-Cliente            CreateOrderAPIView     OrderService         OrderBuilder        NotificationFactory
-   │                      │                    │                    │                     │
-   │  POST /orders/create/│                    │                    │                     │
-   │─────────────────────▶│                    │                    │                     │
-   │                      │                    │                    │                     │
-   │                      │ OrderCreateSerializer.is_valid()        │                     │
-   │                      │────────────────────────────────────────▶│                     │
-   │                      │◀────────────────────────────────────────│                     │
-   │                      │  validated_data                         │                     │
-   │                      │                    │                    │                     │
-   │                      │ Product.objects.get(id) x N             │                     │
-   │                      │──────────────────────────────────────────────────────────────▶│
-   │                      │                    │                    │                     │
-   │                      │ create_order(user, items, discount)     │                     │
-   │                      │───────────────────▶│                    │                     │
-   │                      │                    │                    │                     │
-   │                      │                    │ validate_stock() x N                     │
-   │                      │                    │────────────────────────────────────────▶ │
-   │                      │                    │                    │                     │
-   │                      │                    │ OrderBuilder()     │                     │
-   │                      │                    │───────────────────▶│                     │
-   │                      │                    │ .for_user(user)    │                     │
-   │                      │                    │───────────────────▶│                     │
-   │                      │                    │ .add_item(p, q) x N│                     │
-   │                      │                    │───────────────────▶│                     │
-   │                      │                    │ .with_discount(d)  │                     │
-   │                      │                    │───────────────────▶│                     │
-   │                      │                    │ .build()           │                     │
-   │                      │                    │───────────────────▶│                     │
-   │                      │                    │                    │ Order.objects.create()
-   │                      │                    │                    │──────────────────────
-   │                      │                    │                    │ OrderItem.objects.create() x N
-   │                      │                    │                    │──────────────────────
-   │                      │                    │◀───────────────────│                     │
-   │                      │                    │    order           │                     │
-   │                      │                    │                    │                     │
-   │                      │                    │ reduce_stock() x N │                     │
-   │                      │                    │────────────────────────────────────────▶ │
-   │                      │                    │                    │                     │
-   │                      │                    │ NotificationFactory.get_notifier("email")│
-   │                      │                    │──────────────────────────────────────────▶
-   │                      │                    │◀─────────────────────────────────────────│
-   │                      │                    │    notifier (Mock o Real según ENV)      │
-   │                      │                    │                    │                     │
-   │                      │                    │ notifier.send(email, mensaje)            │
-   │                      │                    │──────────────────────────────────────────▶
-   │                      │                    │                    │                     │
-   │                      │◀───────────────────│                    │                     │
-   │                      │       order        │                    │                     │
-   │                      │                    │                    │                     │
-   │                      │ OrderOutputSerializer(order)            │                     │
-   │◀─────────────────────│                    │                    │                     │
-   │   HTTP 201 Created   │                    │                    │                     │
+
+```mermaid
+sequenceDiagram
+
+participant Cliente
+participant CreateOrderAPIView
+participant OrderCreateSerializer
+participant OrderService
+participant OrderBuilder
+participant NotificationFactory
+participant Notifier
+
+Cliente->>CreateOrderAPIView: POST /orders/create/
+
+CreateOrderAPIView->>OrderCreateSerializer: is_valid()
+OrderCreateSerializer-->>CreateOrderAPIView: validated_data
+
+CreateOrderAPIView->>CreateOrderAPIView: Product.objects.get(id) x N
+
+CreateOrderAPIView->>OrderService: create_order(user, items, discount)
+
+OrderService->>OrderService: validate_stock() x N
+
+OrderService->>OrderBuilder: OrderBuilder()
+OrderBuilder->>OrderBuilder: for_user(user)
+OrderBuilder->>OrderBuilder: add_item(product, quantity) x N
+OrderBuilder->>OrderBuilder: with_discount(discount)
+
+OrderBuilder->>OrderService: build() → Order
+
+OrderService->>OrderService: reduce_stock() x N
+
+OrderService->>NotificationFactory: get_notifier("email")
+NotificationFactory-->>OrderService: notifier
+
+OrderService->>Notifier: send(email, mensaje)
+
+OrderService-->>CreateOrderAPIView: order
+
+CreateOrderAPIView->>Cliente: HTTP 201 Created (OrderOutputSerializer)
+
 ```
+
 
 ### Códigos de respuesta
 
@@ -125,22 +116,23 @@ El sistema expone actualmente un único módulo (`orders`) bajo el prefijo `/ord
 
 ### Arquitectura objetivo con API Gateway
 
-```
-                        ┌─────────────────────────┐
-                        │       API GATEWAY        │
-                        │  (Kong / AWS API GW /    │
-                        │   nginx + rate limiting) │
-                        └────────────┬─────────────┘
-                                     │
-              ┌──────────────────────┼──────────────────────┐
-              │                      │                      │
-              ▼                      ▼                      ▼
-   ┌──────────────────┐   ┌──────────────────┐   ┌──────────────────┐
-   │  orders-service  │   │  users-service   │   │ payment-service  │
-   │  :8001           │   │  :8002           │   │  :8003           │
-   │  (QuickBite)     │   │  (Auth / Perfiles│   │  (Pagos /        │
-   │                  │   │   Direcciones)   │   │   Facturación)   │
-   └──────────────────┘   └──────────────────┘   └──────────────────┘
+```mermaid
+flowchart TB
+
+Client[Cliente / Frontend]
+
+Gateway[API Gateway]
+
+Orders[Orders Service]
+Users[Users Service]
+Payments[Payments Service]
+
+Client --> Gateway
+
+Gateway --> Orders
+Gateway --> Users
+Gateway --> Payments
+
 ```
 
 ### ¿Por qué el diseño actual ya está preparado?
