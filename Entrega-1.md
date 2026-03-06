@@ -28,7 +28,10 @@ QuickBite/
     ├── views.py                   # Capa de presentación — traduce HTTP a servicios
     ├── urls.py                    # Rutas del módulo
     ├── admin.py                   # Registro en el panel de administración
+    ├── templates/                 # Registro html
+     ├── index.html                # template actual de QuickBite
     └── tests.py                   # Pruebas unitarias por servicio
+
 ```
 
 ### ¿Por qué esta estructura?
