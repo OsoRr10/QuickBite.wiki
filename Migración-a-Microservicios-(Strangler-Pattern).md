@@ -1,6 +1,6 @@
 <html>
 <body>
-<!--StartFragment--><html><head></head><body><h1>Migración a Microservicios (Strangler Pattern)</h1>
+
 <h2>Módulo Estrangulado: Servicio de Pagos</h2>
 <hr>
 <h2>Matriz de Decisión</h2>
