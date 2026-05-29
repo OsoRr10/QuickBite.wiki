@@ -18,11 +18,11 @@ graph LR
   Client[Browser]
   Nginx[NGINX API Gateway]
   Django[Monolito Django]
-  Flask[Microservicio Restaurants (Flask)]
+  Flask[Microservicio Restaurants - Flask]
   Postgres[(Postgres DB)]
   Redis[(Redis Broker)]
   Celery[Celery Worker]
-  Ally[Servicio Aliado (3rd party)]
+  Ally[Servicio Aliado - 3rd party]
 
   Client -->|HTTP 80| Nginx
   Nginx -->|/api/restaurants/| Flask
